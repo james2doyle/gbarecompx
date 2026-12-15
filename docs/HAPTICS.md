@@ -12,7 +12,7 @@
 | `host_primary_haptic` routing | **Live**; touchscreen routes to the phone |
 | Controller motors | Seam ready; Android sink deferred (Phase 2 glue device-id capture) |
 | Battle-damage trigger | **Live in the FFTA game repo** (issue #30 Phase 4, device-verified 2026-10-20) |
-| User setting | Deferred (Phase 5) |
+| User setting | **Live** (overlay Controls → Haptics toggle, issue #33) |
 
 The FF pill's existing `host_haptic_pulse(15, 0.5)` is the first real
 consumer: on Android it now buzzes the phone instead of reaching raylib's
@@ -30,6 +30,19 @@ logging stub.
   touchscreen's.
 - `Caps::haptics` is true on Android (the sink is wired); `Caps::rumble`
   stays false until the controller-motor sink lands.
+- `Input::haptics_enabled()` / `set_haptics_enabled(bool)` (delegated by
+  `HostWindow`) — master switch, default on. When off, `Input::rumble()` and
+  `Input::haptic_pulse()` are no-ops at the sink, silencing `host_primary_haptic`,
+  `host_haptic_pulse`, and `host_gamepad_rumble` live.
+
+## Settings
+
+The overlay menu's **Controls → Haptics** toggle is the user-facing master
+switch, provided as a framework default row (`HostMenu`, `Bind::Haptics`), so
+every consumer game gets it without extra wiring. The choice persists in
+`config.ini` `[Menu] haptics_enabled` (alias `haptics`; default `1`) and is
+re-applied at boot through `HostWindow::set_haptics_enabled`. Turning it off
+gates pulses at the `Input` seam immediately — no restart needed.
 
 ## Android path
 
@@ -60,9 +73,11 @@ pad-motor haptic path.
 
 - `input_translate_tests` — pure `pad_is_primary` cases (newer pad, newer
   touch, tie, wrap).
-- `primary_haptic_tests` — fake-backend sink counters; skips loudly in the
-  no-backend build.
+- `primary_haptic_tests` — fake-backend sink counters and the master-switch
+  gate; skips loudly in the no-backend build.
 - `host_window_closed_tests` — closed-window fallback.
+- `host_menu_tests` + `menu_settings_test` — the Controls/Haptics row, live
+  seam apply, config.ini parse/save round-trip.
 - The consumer's full gate: `tools/check.py` 17/17, attract hash unchanged.
 - Device: the FF pill pulses the phone vibrator (user-confirmed 2026-10-20).
 

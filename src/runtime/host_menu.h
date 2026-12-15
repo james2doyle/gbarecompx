@@ -210,6 +210,7 @@ private:
         SaveState,
         LoadState,
         FastForwardSpeed,
+        Haptics,
     };
 
     MenuModel model_;

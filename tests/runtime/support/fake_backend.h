@@ -141,13 +141,17 @@ public:
     }
     bool gamepad_connected() const override { return pad_connected; }
     bool controller_is_primary() const override { return primary; }
+    bool haptics_enabled() const override { return haptics; }
+    void set_haptics_enabled(bool enabled) override { haptics = enabled; }
     void rumble(float low, float high, std::uint32_t duration_ms) override {
+        if (!haptics) return;
         ++rumble_calls;
         last_low = low;
         last_high = high;
         last_duration_ms = duration_ms;
     }
     void haptic_pulse(int duration_ms, float strength) override {
+        if (!haptics) return;
         ++haptic_calls;
         last_haptic_ms = duration_ms;
         last_haptic_strength = strength;
@@ -161,6 +165,7 @@ public:
     int ff = 4;
     bool pad_connected = false;
     bool primary = false;
+    bool haptics = true;
     std::string last_config_dir;
     int read_calls = 0, load_config_calls = 0, rumble_calls = 0, haptic_calls = 0;
     float last_low = 0.0f, last_high = 0.0f, last_haptic_strength = 0.0f;

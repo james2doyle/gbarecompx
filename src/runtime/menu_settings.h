@@ -7,8 +7,8 @@
 // the launcher also writes: there known keys merge in place and unknown
 // lines are preserved byte-for-byte.
 //
-// Sections: [Menu] owns every framework row (window chrome, audio, graphics
-// policy, view mode). The LCD group additionally lives in [video] under the
+// Sections: [Menu] owns every framework row (window chrome, audio, haptics,
+// graphics policy, view mode). The LCD group additionally lives in [video] under the
 // exact keys Fx::load_config already reads, so no loader changes there.
 // A section the launcher owns ([KeyMap], [Launcher], [Touch]) is never
 // touched by the writer.
@@ -46,6 +46,8 @@ struct MenuSettings {
     // [Menu] audio.
     bool audio_enabled = true;
     int volume = 100;         // 0..100
+    // [Menu] haptics master switch (issue #33): gates host pulses live.
+    bool haptics_enabled = true;
     // [Menu] save-state slot (the menu's State rows: 1..9).
     int state_slot = 1;
     // [Menu] fast-forward speed (Assist row). 0 = unset: leave the backend's
@@ -143,6 +145,8 @@ inline bool apply_menu_settings_line(MenuSettings& m, const char* key,
     }
     if (ci_key(key, "audio_enabled") || ci_key(key, "enabled"))
         return parse_toggle(val, &m.audio_enabled);
+    if (ci_key(key, "haptics_enabled") || ci_key(key, "haptics"))
+        return parse_toggle(val, &m.haptics_enabled);
     if (ci_key(key, "volume")) return parse_clamped_int(val, 0, 100, &m.volume);
     if (ci_key(key, "state_slot"))
         return parse_clamped_int(val, 1, 9, &m.state_slot);
@@ -284,6 +288,7 @@ inline void save_menu_settings(const char* dir, const MenuSettings& m) {
     if (m.view_mode == 2 && m.fixed_width >= 240)
         f << "view_width = " << m.fixed_width << "\n";
     f << "audio_enabled = " << (m.audio_enabled ? 1 : 0) << "\n";
+    f << "haptics_enabled = " << (m.haptics_enabled ? 1 : 0) << "\n";
     f << "volume = " << m.volume << "\n";
     f << "state_slot = " << m.state_slot << "\n";
     if (m.fast_forward_multiplier >= 2)

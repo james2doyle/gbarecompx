@@ -193,6 +193,10 @@ public:
     // blocks (audio paused) until the app returns (true) or quits (false).
     bool wait_for_foreground();
 
+    // Master haptics switch (in-game Haptics row / [Menu] haptics_enabled).
+    // False makes every host haptic path a no-op at the sink.
+    void set_haptics_enabled(bool enabled);
+    bool haptics_enabled() const;
     // Short vibration where the platform supports it (no-op otherwise).
     void haptic_pulse(int duration_ms, float strength);
     bool gamepad_supports_rumble() const;

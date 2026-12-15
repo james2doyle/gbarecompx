@@ -141,7 +141,7 @@ int main() {
     CHECK(fb.tapped_audio.release_calls == 1);
     CHECK(!fb.tapped_audio.claimed);
 
-    // ── Input: all 8 methods through Input& ─────────────────────────────────
+    // ── Input: all methods through Input& ───────────────────────────────────
     Input& in = seam.input();
     InputSnapshot snap;
     in.read(snap);
@@ -152,6 +152,13 @@ int main() {
     CHECK(in.assist_tools_enabled() == fb.scripted_input.assist);
     CHECK(in.fast_forward_multiplier() == fb.scripted_input.ff);
     CHECK(in.gamepad_connected() == fb.scripted_input.pad_connected);
+    CHECK(in.haptics_enabled() == fb.scripted_input.haptics);
+    in.set_haptics_enabled(false);
+    CHECK(!fb.scripted_input.haptics);
+    in.rumble(0.5f, 0.25f, 120);  // gated off: no call recorded
+    CHECK(fb.scripted_input.rumble_calls == 0);
+    in.set_haptics_enabled(true);
+    CHECK(in.haptics_enabled() == fb.scripted_input.haptics);
     in.rumble(0.5f, 0.25f, 120);
     CHECK(fb.scripted_input.rumble_calls == 1);
     CHECK(fb.scripted_input.last_low == 0.5f &&

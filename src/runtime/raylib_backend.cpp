@@ -225,6 +225,7 @@ struct RaylibBackend::Impl {
     bool frame_interp_enabled = false;
     bool frame_blend_enabled = false;
     bool audio_enabled = true;
+    bool haptics_enabled = true;
     int fullscreen = 0;
     bool anchor_top = false;
     bool pad_visible = false;
@@ -2618,8 +2619,15 @@ public:
 #endif
     }
 
+    bool haptics_enabled() const override { return impl_->haptics_enabled; }
+
+    void set_haptics_enabled(bool enabled) override {
+        impl_->haptics_enabled = enabled;
+    }
+
     void rumble(float low_frequency, float high_frequency,
                     std::uint32_t duration_ms) override {
+        if (!impl_->haptics_enabled) return;
 #if defined(GBARECOMP_USE_RAYLIB)
         if (!gamepad_connected()) return;
         const float low = std::clamp(low_frequency, 0.0f, 1.0f);
@@ -2642,6 +2650,7 @@ public:
         // no pad attached this is a documented no-op, matching "no-op sans
         // vibrator" in the SDL path. Android routes to the platform vibrator
         // (mobile_platform.h) — raylib's SetGamepadVibration is a stub there.
+        if (!impl_->haptics_enabled) return;
         if (!haptic_should_play(duration_ms)) return;
         const float s = haptic_clamp_strength(strength);
 #if defined(__ANDROID__)

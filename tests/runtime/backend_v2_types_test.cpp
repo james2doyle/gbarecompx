@@ -126,6 +126,8 @@ struct NoopInput final : Input {
     void set_fast_forward_multiplier(int) override {}
     bool gamepad_connected() const override { return false; }
     bool controller_is_primary() const override { return false; }
+    bool haptics_enabled() const override { return false; }
+    void set_haptics_enabled(bool) override {}
     void rumble(float, float, std::uint32_t) override {}
     void haptic_pulse(int, float) override {}
 };

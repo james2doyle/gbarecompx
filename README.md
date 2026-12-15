@@ -45,7 +45,7 @@ inherits upstream's license terms (see [License](#license)).
   game on desktop: Play, select a ROM (drag-and-drop or the native file
   dialog), first-boot picking, gamepad navigation, optional box art. In
   game, the settings overlay carries the view modes, the shader stack,
-  audio and assist toggles — all persisted. (On Android the platform's own setup
+  audio, haptics and assist toggles — all persisted. (On Android the platform's own setup
   activity is the pre-boot surface; the launch screen is desktop-only.)
 - **Controllers on Android, without patching raylib.** A glue-level input
   capture trusts the keycode, not the per-event source bits — devices

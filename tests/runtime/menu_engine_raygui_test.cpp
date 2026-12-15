@@ -258,6 +258,7 @@ int main() {
         gbarecomp::testing::reset_recording();
         engine.draw(ov, host.model());  // top level: the section list
         CHECK(has_text("Save states"));
+        CHECK(has_text("Controls"));
 
         MenuModel& m = host.model();
         int save_states = -1;

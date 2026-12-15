@@ -233,9 +233,13 @@ int main(void) {
 
         engine.draw(ov, host.model());  // top level: the section list
         bool saw_save_states = false;
-        for (const auto& t : ov.texts)
+        bool saw_controls = false;
+        for (const auto& t : ov.texts) {
             if (t.utf8 == "Save states") saw_save_states = true;
+            if (t.utf8 == "Controls") saw_controls = true;
+        }
         CHECK(saw_save_states);
+        CHECK(saw_controls);
 
         MenuModel& m = host.model();
         int save_states = -1;

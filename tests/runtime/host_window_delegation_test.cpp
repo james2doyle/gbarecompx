@@ -152,6 +152,15 @@ int main() {
         assert(spy.inner.tapped_audio.push_calls == 1 &&
                spy.inner.tapped_audio.pushed == 4);
 
+        // master haptics switch: defaults on, setter reaches the seam
+        assert(w.haptics_enabled());
+        w.set_haptics_enabled(false);
+        assert(!spy.inner.scripted_input.haptics);
+        assert(!w.haptics_enabled());
+        w.set_haptics_enabled(true);
+        assert(spy.inner.scripted_input.haptics);
+        assert(w.haptics_enabled());
+
         // fx
         w.set_frame_interp(true);
         assert(spy.inner.fake_fx.stored.frame_interp);
@@ -191,6 +200,14 @@ int main() {
                spy.inner.scripted_input.last_duration_ms == 120);
         w.haptic_pulse(10, 0.5f);
         assert(spy.inner.scripted_input.haptic_calls == 1);
+
+        // The master switch gates both sinks live.
+        w.set_haptics_enabled(false);
+        w.gamepad_rumble(0.5f, 0.25f, 120);
+        w.haptic_pulse(10, 0.5f);
+        assert(spy.inner.scripted_input.rumble_calls == 1);
+        assert(spy.inner.scripted_input.haptic_calls == 1);
+        w.set_haptics_enabled(true);
 
         // overlay / touch
         static void (*const kOverlay)(gbarecomp::HostOverlay*) = nullptr;

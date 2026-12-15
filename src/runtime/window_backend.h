@@ -237,6 +237,12 @@ public:
     // input modality. Android tracks the two activity stamps; desktop and
     // stub builds report false so their haptic behavior stays unchanged.
     virtual bool controller_is_primary() const = 0;
+    // Master haptics switch (in-game Haptics row / [Menu] haptics_enabled).
+    // Defaults true; false makes rumble() and haptic_pulse() no-ops at the
+    // sink, so every host haptic route (system vibrator, controller motors,
+    // FFTA damage pulses, the touch FF pill) honors it live.
+    virtual bool haptics_enabled() const = 0;
+    virtual void set_haptics_enabled(bool enabled) = 0;
     virtual void rumble(float low, float high, std::uint32_t duration_ms) = 0;
     virtual void haptic_pulse(int duration_ms, float strength) = 0;
 };

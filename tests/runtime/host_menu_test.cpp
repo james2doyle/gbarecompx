@@ -142,13 +142,14 @@ void build_seeds_from_backend() {
     host.build(backend);
     const MenuModel& m = host.model();
 
-    CHECK(m.section_count == 5);
+    CHECK(m.section_count == 6);
     CHECK(section_by_title(m, "Display") == 0);
     CHECK(section_by_title(m, "Graphics") == 1);
     CHECK(section_by_title(m, "Audio") == 2);
     CHECK(section_by_title(m, "Save states") == 3);
     CHECK(section_by_title(m, "Assist") == 4);
-    CHECK(m.row_count == 21);  // 18 settings rows + the three State rows
+    CHECK(section_by_title(m, "Controls") == 5);
+    CHECK(m.row_count == 22);  // 19 settings rows + the three State rows
     const int scale = row_by_label(m, "Window scale");
     CHECK(scale >= 0 && gbarecomp::menu_value_int(m, scale) == 5);
     const int linear = row_by_label(m, "Linear filter");
@@ -184,6 +185,8 @@ void build_seeds_from_backend() {
     CHECK(volume >= 0 && gbarecomp::menu_value_int(m, volume) == 80);
     const int speed = row_by_label(m, "Fast-forward speed");
     CHECK(speed >= 0 && gbarecomp::menu_value_int(m, speed) == 7);
+    const int haptics = row_by_label(m, "Haptics");
+    CHECK(haptics >= 0 && gbarecomp::menu_value_int(m, haptics) == 1);
     const int resume = row_by_label(m, "Resume game");
     CHECK(resume >= 0 && m.rows[resume].kind == MenuRowKind::Action);
 }
@@ -314,7 +317,7 @@ void fast_forward_speed_steps_and_applies() {
     host.set_apply_hook(hook_fn, &log);
     host.open(backend);
 
-    // Assist is the last section (index 4).
+    // Assist is section index 4.
     press(host, backend, kDown);
     press(host, backend, kDown);
     press(host, backend, kDown);
@@ -519,6 +522,43 @@ void pointer_result_applies() {
     host.close();
 }
 
+// ── 12b. Haptics toggle lives under Controls and gates the input seam ───
+void haptics_toggle_seeds_and_applies() {
+    FakeBackend backend;
+    open_fake(backend);
+    backend.scripted_input.haptics = true;
+    HostMenu host;
+    HookLog log;
+    host.set_apply_hook(hook_fn, &log);
+    host.open(backend);
+
+    const int controls = section_by_title(host.model(), "Controls");
+    CHECK(controls >= 0);
+    const int h = row_by_label(host.model(), "Haptics");
+    CHECK(h >= 0);
+    CHECK(host.model().rows[h].section == controls);
+    CHECK(host.model().rows[h].kind == MenuRowKind::Toggle);
+    CHECK(gbarecomp::menu_value_int(host.model(), h) == 1);
+
+    select_row(host.model(), controls, h);
+    press(host, backend, kA);
+    CHECK(!backend.scripted_input.haptics);
+    CHECK(gbarecomp::menu_value_int(host.model(), h) == 0);
+    CHECK(log.calls == 1);
+    CHECK(log.last_changed == h);
+
+    press(host, backend, kA);
+    CHECK(backend.scripted_input.haptics);
+    CHECK(gbarecomp::menu_value_int(host.model(), h) == 1);
+
+    // Re-open re-seeds from the seam's current state.
+    host.close();
+    backend.scripted_input.haptics = false;
+    host.open(backend);
+    CHECK(gbarecomp::menu_value_int(host.model(), h) == 0);
+    host.close();
+}
+
 // ── 13. Closed frames still present (toasts) but ignore navigation ──────
 void closed_frame_presents_but_ignores_nav() {
     FakeBackend backend;
@@ -550,10 +590,10 @@ void build_without_shaders_skips_lcd_group() {
     backend.caps_override.shaders = false;
     HostMenu host;
     host.build(backend);
-    // Edge smoothing joins the shader-gated group: 21 total minus the 7
+    // Edge smoothing joins the shader-gated group: 22 total minus the 7
     // gated rows (LCD, Pixel grid, Grid opacity, LCD boost, LCD dither,
-    // LCD deband, Edge smoothing) = 14.
-    CHECK(host.model().row_count == 14);
+    // LCD deband, Edge smoothing) = 15.
+    CHECK(host.model().row_count == 15);
     CHECK(row_by_label(host.model(), "LCD boost") == -1);
     CHECK(row_by_label(host.model(), "Pixel grid") == -1);
     CHECK(row_by_label(host.model(), "Grid opacity") == -1);
@@ -1124,6 +1164,7 @@ int main() {
     back_leaves_then_closes();
     resume_action_closes_without_hook();
     game_action_row_reaches_hook();
+    haptics_toggle_seeds_and_applies();
     pointer_result_applies();
     closed_frame_presents_but_ignores_nav();
     build_resets_game_rows();

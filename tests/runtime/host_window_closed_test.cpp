@@ -42,6 +42,7 @@ int main() {
     assert(w.assist_tools_enabled());          // enhancement defaults ON
     assert(w.fast_forward_multiplier() == 4);
     assert(!w.controller_is_primary());        // no backend, touch default
+    assert(!w.haptics_enabled());              // closed fallback
     assert(w.px_per_mm() == 96.0f / 25.4f);
 
     int w_out = 0, h_out = 0;
@@ -69,6 +70,7 @@ int main() {
     w.set_lcd_dither(0.0f);
     w.set_lcd_deband(6.0f);
     w.set_audio_enabled(false);
+    w.set_haptics_enabled(false);
     w.set_resize_driven_view(true);
     w.set_view_margins(1, 2, 3, 4);
     w.set_presentation_anchor_top(true);

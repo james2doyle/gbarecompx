@@ -5,7 +5,7 @@
 // overlap: Display (Fullscreen, Window scale, Linear filter, Show FPS),
 // Graphics (LCD ghosting, Frame interpolation, the LCD shader group when the
 // backend can run it), Audio (Audio, Volume), Save states (Slot / Save / Load /
-// Resume), and Assist (Fast-forward speed).
+// Resume), Assist (Fast-forward speed), and Controls (Haptics).
 #include "host_menu.h"
 
 #include <cstdint>
@@ -329,6 +329,20 @@ void HostMenu::build(WindowBackend& backend) {
         add(row, Bind::FastForwardSpeed);
     }
 
+    // ── Controls ────────────────────────────────────────────────────────
+    // Master haptics switch (issue #33): persisted in [Menu] haptics_enabled
+    // and applied live through the Input seam, which makes every host haptic
+    // sink a no-op while off.
+    const int controls = section("Controls");
+    {
+        MenuRow row;
+        row.kind = MenuRowKind::Toggle;
+        row.label = "Haptics";
+        row.int_value = backend.input().haptics_enabled() ? 1 : 0;
+        row.section = controls;
+        add(row, Bind::Haptics);
+    }
+
     // Games re-append their rows here, with values seeded from game state.
     if (rebuild_hook_) rebuild_hook_(rebuild_user_, model_);
 
@@ -540,6 +554,12 @@ bool HostMenu::apply(WindowBackend& backend, const MenuResult& result) {
                 menu_value_int(model_, row));
             menu_set_value_int(model_, row,
                                backend.input().fast_forward_multiplier());
+            break;
+        case Bind::Haptics:
+            backend.input().set_haptics_enabled(
+                menu_value_int(model_, row) != 0);
+            menu_set_value_int(model_, row,
+                               backend.input().haptics_enabled() ? 1 : 0);
             break;
         }
         if (apply_hook_ && bind != Bind::Resume) {

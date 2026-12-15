@@ -59,6 +59,20 @@ int main() {
     assert(g_fake->scripted_input.rumble_calls == 1);
     assert(g_fake->scripted_input.haptic_calls == 1);
 
+    // Haptics master switch off: neither sink is reached, whichever route
+    // the pulse would have taken.
+    window.set_haptics_enabled(false);
+    assert(!window.haptics_enabled());
+    gbarecomp::host_primary_haptic(1.0f, 120u);
+    assert(g_fake->scripted_input.rumble_calls == 1);
+    assert(g_fake->scripted_input.haptic_calls == 1);
+    gbarecomp::host_haptic_pulse(15, 0.5f);
+    assert(g_fake->scripted_input.haptic_calls == 1);
+    window.set_haptics_enabled(true);
+    g_fake->scripted_input.primary = false;
+    gbarecomp::host_primary_haptic(0.4f, 90u);
+    assert(g_fake->scripted_input.haptic_calls == 2);
+
     // Close clears the installed window, so the free function is a safe no-op.
     window.close();
     gbarecomp::host_primary_haptic(1.0f, 120u);

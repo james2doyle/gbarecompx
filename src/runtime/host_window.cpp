@@ -484,6 +484,16 @@ bool HostWindow::wait_for_foreground() {
 
 
 
+void HostWindow::set_haptics_enabled(bool enabled) {
+    if (!open_ || !impl_) return;
+    impl_->input().set_haptics_enabled(enabled);
+}
+
+bool HostWindow::haptics_enabled() const {
+    if (!open_ || !impl_) return false;
+    return impl_->input().haptics_enabled();
+}
+
 void HostWindow::haptic_pulse(int duration_ms, float strength) {
     if (!open_ || !impl_) return;
     impl_->input().haptic_pulse(duration_ms, strength);
@@ -659,6 +669,8 @@ void HostWindow::set_host_overlay(void (*)(HostOverlay*)) {}
 float HostWindow::px_per_mm() const { return 96.0f / 25.4f; }
 void HostWindow::set_presentation_anchor_top(bool) {}
 bool HostWindow::wait_for_foreground() { return false; }
+void HostWindow::set_haptics_enabled(bool) {}
+bool HostWindow::haptics_enabled() const { return false; }
 void HostWindow::haptic_pulse(int, float) {}
 void host_haptic_pulse(int, float) {}
 void host_primary_haptic(float, std::uint32_t) {}

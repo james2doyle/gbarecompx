@@ -3304,6 +3304,7 @@ int run_game(int argc, char** argv, const RunOptions& opts) {
         if (!args.scale_given)
             win.adjust_scale(menu_settings.scale - win.window_scale());
         win.set_audio_enabled(menu_settings.audio_enabled);
+        win.set_haptics_enabled(menu_settings.haptics_enabled);
 #if defined(GBARECOMP_RUNTIME_UI)
         runtime_ui_context.window = &win;
         runtime_ui_context.gyro_sensitivity = &args.gyro_sensitivity;
@@ -3572,6 +3573,7 @@ int run_game(int argc, char** argv, const RunOptions& opts) {
                 apply_row("Linear filter", ms.linear_filter);
                 apply_row("Show FPS", ms.show_fps);
                 apply_row("Audio", ms.audio_enabled);
+                apply_row("Haptics", ms.haptics_enabled);
                 apply_row_int("Volume", ms.volume);
                 if (const int row = row_by_label(
                         "LCD ghosting (frame blending)");

@@ -69,6 +69,25 @@ void audio_and_graphics_keys_parse() {
     CHECK(m.lcd);
 }
 
+void haptics_toggle_parses_and_round_trips() {
+    MenuSettings m;
+    CHECK(m.haptics_enabled);  // default on
+    CHECK(gbarecomp::apply_menu_settings_line(m, "haptics_enabled", "off"));
+    CHECK(!m.haptics_enabled);
+    CHECK(gbarecomp::apply_menu_settings_line(m, "haptics", "on"));
+    CHECK(m.haptics_enabled);
+    CHECK(!gbarecomp::apply_menu_settings_line(m, "haptics_enabled", "junk"));
+    CHECK(m.haptics_enabled);  // garbage keeps the value
+
+    gbarecomp::testing::TmpConfigDir dir;
+    m.haptics_enabled = false;
+    gbarecomp::save_menu_settings(dir.path().c_str(), m);
+    MenuSettings back;
+    gbarecomp::load_menu_settings(dir.path().c_str(), back);
+    CHECK(!back.haptics_enabled);
+    CHECK(dir.count_occurrences("haptics_enabled") == 1);
+}
+
 void save_rewrite_round_trips_without_dupes() {
     gbarecomp::testing::TmpConfigDir dir;
     MenuSettings m;
@@ -233,6 +252,7 @@ void fast_forward_speed_parses_clamps_and_round_trips() {
 int main() {
     display_keys_parse_and_clamp();
     audio_and_graphics_keys_parse();
+    haptics_toggle_parses_and_round_trips();
     sharp_and_pixel_grid_keys_parse();
     sharp_and_grid_round_trip();
     save_rewrite_round_trips_without_dupes();

@@ -226,6 +226,8 @@ void input_defaults_and_shared_state() {
     CHECK(b.input().fast_forward_multiplier() == 4);
     CHECK(!in.gamepad_connected());
     CHECK(!b.input().gamepad_connected());
+    CHECK(in.haptics_enabled());
+    CHECK(b.input().haptics_enabled());
 
     // bindings() is the live table (stable address; the ctor's default seed:
     // index 0 = A = X, per raylib_keymap.h).
@@ -249,6 +251,13 @@ void input_defaults_and_shared_state() {
     CHECK(in.fast_forward_multiplier() == 2);
     in.set_fast_forward_multiplier(99);
     CHECK(in.fast_forward_multiplier() == 10);
+
+    // Live master haptics switch used by the in-game Haptics row.
+    in.set_haptics_enabled(false);
+    CHECK(!in.haptics_enabled());
+    CHECK(!b.input().haptics_enabled());
+    b.input().set_haptics_enabled(true);
+    CHECK(in.haptics_enabled());
 }
 
 void input_safe_without_a_window() {
